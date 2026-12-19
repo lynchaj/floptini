@@ -1,0 +1,67 @@
+
+(rules PCB USBFDC3.dsn
+  (snapAngle 
+    fortyfive_degree
+  )
+  (rule
+    (width 250.0)
+    (clearance 200.0)
+    (clearance 125.0 (type smd_to_turn_gap))
+    (clearance 50.0 (type smd))
+    (clearance 200.0 (type Power))
+    (clearance 250.0 (type "board_edge"))
+  )
+  (padstack "Via[0-1]_600:400_um"
+    (shape
+      (circle F.Cu 600.0 0.0 0.0)
+    )
+    (shape
+      (circle B.Cu 600.0 0.0 0.0)
+    )
+    (attach off)
+  )
+  (via 
+    "Via[0-1]_600:400_um" "Via[0-1]_600:400_um" default
+  )
+  (via 
+    "Via[0-1]_600:400_um-Power" "Via[0-1]_600:400_um" Power
+  )
+  (viaRule
+    default "Via[0-1]_600:400_um"
+  )
+  (viaRule
+    default "Via[0-1]_600:400_um"
+  )
+  (viaRule
+    Power "Via[0-1]_600:400_um-Power"
+  )
+  (class default
+    "/USB_DM" "/USB_DP" /PIN02# /PIN04# /PIN06# /PIN08# /PIN10# /PIN12#
+    /PIN14# /PIN16# /PIN18# /PIN20# /PIN22# /PIN24# /PIN26# /PIN28#
+    /PIN30# /PIN32# /PIN34# /PE8 "Net-(U4-Y3)" /PC0 /PE0 /PE1
+    /PE2 /PE3 /PE4 /PE5 /PE6 /PE7 /PE12 "Net-(U4-Y7)"
+    /PE11 "Net-(D2-A)" /PE13 /PE14 /PE15 "Net-(U4-Y6)" "Net-(U4-Y5)" "Net-(U4-Y4)"
+    /PE10 /PE9 /PC2 "Net-(R10-Pad2)" "Net-(D4-K)" "Net-(D4-A)" /PC3 /PC1
+    "unconnected-(U5-Pad8)" "unconnected-(U5-Pad9)" "unconnected-(U5-Pad10)" "unconnected-(U5-Pad11)" "unconnected-(U5-Pad12)" "unconnected-(U5-Pad13)" "unconnected-(J3-Pin_12-Pad12)" "unconnected-(J3-Pin_13-Pad13)"
+    "unconnected-(J3-Pin_15-Pad15)" "unconnected-(J3-Pin_16-Pad16)" "unconnected-(J3-Pin_22-Pad22)" "unconnected-(J3-Pin_37-Pad37)" "unconnected-(J3-MH-Pad41)" "unconnected-(J3-MH-Pad42)" "unconnected-(J3-MH-Pad43)" "unconnected-(J3-MH-Pad44)"
+    (clearance_class default)
+    (via_rule default)
+    (rule
+      (width 250.0)
+    )
+    (circuit 
+      (use_layer F.Cu B.Cu)
+    )
+  )
+  (class Power
+    "/VCC_IN" GND VCC "/VCC_BAR" "/VCC_USB" "/VCC_EXT" /VDD
+    (clearance_class Power)
+    (via_rule Power)
+    (rule
+      (width 1000.0)
+    )
+    (circuit 
+      (use_layer F.Cu B.Cu)
+    )
+  )
+)

@@ -1,9 +1,9 @@
 # floptini
 Open Source USB to Floppy Drive Controller for Retrobrewcomputers &amp; hobbyists
 
-Help Wanted: PC and STM32F4 software writers to write code for prototype USB to FDC module.  
+Help Wanted: PC and Raspberry Pi Zero 2W software writers to write code for prototype USB to FDC module.  
 
-Note: there is no software for this project right now so if you plan to help with software expect to start at the beginning.  STM32F4 experience would be beneficial
+Note: there is no software for this project right now so if you plan to help with software expect to start at the beginning.  Raspberry Pi Zero 2W experience would be beneficial
 
 My intent is for this to be an ad-hoc team project with members having various specialities like software, firmware, hardware, disk formats, etc.
 
@@ -12,6 +12,10 @@ If you want to join up then you can post in the discussions on this repo or cont
 There is a thread on retrobrewcomputers.org forum discussing the topic of USB to FDC devices
 
 https://www.retrobrewcomputers.org/forum/index.php?t=msg&th=212&start=0&
+
+Later thread on generic USB to 3.5" floppy replacement circuits
+
+https://www.retrobrewcomputers.org/forum/index.php?t=msg&th=824&start=0&
 
 Initial hardware is designed and ready to go to PCB manufacturing.  
 
@@ -27,4 +31,4 @@ How much do the PCBs cost?  No cost for people willing to write software.  Assum
 
 Note: the initial project was designed using an older version of KiCAD so using the project requires some conversion to newer KiCAD standards and formats.  Not a showstopper but some work required.
 
-Note: this project sort of drifted off into the weeds.  If you are interested in adopting Floptini and doing your own build and test, please do and post your results.  There is a long standing retrocomputer community need for a general purpose USB to floppy interface (Shugart Minidisk Floppy 34-pin) rather than those cheap USB to 3.5" floppy drives that are only good for 1.44MB formatted IBM HD disks.  Floppy disks forever!
+Note: this project as been revived recently (Dec 2026) and I hope it continues.  If you are interested in adopting Floptini and doing your own build and test, please do and post your results.  There is a long standing retrocomputer community need for a general purpose USB to floppy interface (Shugart Minidisk Floppy 34-pin) rather than those cheap USB to 3.5" floppy drives that are only good for 1.44MB formatted IBM HD disks.  Floppy disks forever!
