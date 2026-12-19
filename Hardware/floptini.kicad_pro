@@ -40,8 +40,8 @@
         "other_text_upright": false,
         "pads": {
           "drill": 3.0,
-          "height": 3.5,
-          "width": 3.5
+          "height": 1.8,
+          "width": 4.0
         },
         "silk_line_width": 0.15,
         "silk_text_italic": false,
@@ -916,7 +916,7 @@
   "sheets": [
     [
       "df4307a4-10ea-4b81-9295-eaae54f9cd5b",
-      "USBFDC3"
+      "floptini"
     ]
   ],
   "text_variables": {},
