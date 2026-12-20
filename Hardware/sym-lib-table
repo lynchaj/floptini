@@ -1,6 +1,4 @@
 (sym_lib_table
 	(version 7)
-	(lib (name "MCUDev") (type "Legacy") (uri "${KIPRJMOD}/MCUDev.lib") (options "") (descr ""))
-	(lib (name "USBFDC3-cache") (type "Legacy") (uri "/home/lynchaj/Projects/floptini/Hardware/USBFDC3-cache.lib") (options "") (descr "Legacy project cache library"))
 	(lib (name "Pi-Port") (type "KiCad") (uri "${KIPRJMOD}/Pi-Port.kicad_sym") (options "") (descr ""))
 )

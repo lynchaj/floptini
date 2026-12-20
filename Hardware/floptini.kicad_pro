@@ -69,7 +69,13 @@
           "thermal_relief_spoke_width": 0.5
         }
       },
-      "diff_pair_dimensions": [],
+      "diff_pair_dimensions": [
+        {
+          "gap": 0.0,
+          "via_gap": 0.0,
+          "width": 0.0
+        }
+      ],
       "drc_exclusions": [],
       "meta": {
         "filename": "board_design_settings.json",
@@ -209,7 +215,9 @@
           "td_width_to_size_filter_ratio": 0.9
         }
       ],
-      "track_widths": [],
+      "track_widths": [
+        0.0
+      ],
       "tuning_pattern_settings": {
         "diff_pair_defaults": {
           "corner_radius_percentage": 80,
@@ -236,7 +244,12 @@
           "spacing": 0.6
         }
       },
-      "via_dimensions": [],
+      "via_dimensions": [
+        {
+          "diameter": 0.0,
+          "drill": 0.0
+        }
+      ],
       "zones_allow_external_fillets": false
     },
     "ipc2581": {
@@ -511,7 +524,7 @@
         "microvia_drill": 0.1,
         "name": "Default",
         "pcb_color": "rgba(0, 0, 0, 0.000)",
-        "priority": -1,
+        "priority": 2147483647,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
         "track_width": 0.25,
         "tuning_profile": "",
@@ -523,14 +536,13 @@
         "bus_width": 12,
         "clearance": 0.2,
         "diff_pair_gap": 0.25,
-        "diff_pair_via_gap": 0.25,
         "diff_pair_width": 0.2,
         "line_style": 0,
         "microvia_diameter": 0.3,
         "microvia_drill": 0.1,
         "name": "Power",
         "pcb_color": "rgba(0, 0, 0, 0.000)",
-        "priority": -1,
+        "priority": 0,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
         "track_width": 1.0,
         "tuning_profile": "",
@@ -546,216 +558,12 @@
     "netclass_assignments": {},
     "netclass_patterns": [
       {
-        "netclass": "Default",
-        "pattern": "/PC0"
-      },
-      {
-        "netclass": "Default",
-        "pattern": "/PC1"
-      },
-      {
-        "netclass": "Default",
-        "pattern": "/PC2"
-      },
-      {
-        "netclass": "Default",
-        "pattern": "/PC3"
-      },
-      {
-        "netclass": "Default",
-        "pattern": "/PE0"
-      },
-      {
-        "netclass": "Default",
-        "pattern": "/PE1"
-      },
-      {
-        "netclass": "Default",
-        "pattern": "/PE10"
-      },
-      {
-        "netclass": "Default",
-        "pattern": "/PE11"
-      },
-      {
-        "netclass": "Default",
-        "pattern": "/PE12"
-      },
-      {
-        "netclass": "Default",
-        "pattern": "/PE13"
-      },
-      {
-        "netclass": "Default",
-        "pattern": "/PE14"
-      },
-      {
-        "netclass": "Default",
-        "pattern": "/PE15"
-      },
-      {
-        "netclass": "Default",
-        "pattern": "/PE2"
-      },
-      {
-        "netclass": "Default",
-        "pattern": "/PE3"
-      },
-      {
-        "netclass": "Default",
-        "pattern": "/PE4"
-      },
-      {
-        "netclass": "Default",
-        "pattern": "/PE5"
-      },
-      {
-        "netclass": "Default",
-        "pattern": "/PE6"
-      },
-      {
-        "netclass": "Default",
-        "pattern": "/PE7"
-      },
-      {
-        "netclass": "Default",
-        "pattern": "/PE8"
-      },
-      {
-        "netclass": "Default",
-        "pattern": "/PE9"
-      },
-      {
-        "netclass": "Default",
-        "pattern": "/PIN02#"
-      },
-      {
-        "netclass": "Default",
-        "pattern": "/PIN04#"
-      },
-      {
-        "netclass": "Default",
-        "pattern": "/PIN06#"
-      },
-      {
-        "netclass": "Default",
-        "pattern": "/PIN08#"
-      },
-      {
-        "netclass": "Default",
-        "pattern": "/PIN10#"
-      },
-      {
-        "netclass": "Default",
-        "pattern": "/PIN12#"
-      },
-      {
-        "netclass": "Default",
-        "pattern": "/PIN14#"
-      },
-      {
-        "netclass": "Default",
-        "pattern": "/PIN16#"
-      },
-      {
-        "netclass": "Default",
-        "pattern": "/PIN18#"
-      },
-      {
-        "netclass": "Default",
-        "pattern": "/PIN20#"
-      },
-      {
-        "netclass": "Default",
-        "pattern": "/PIN22#"
-      },
-      {
-        "netclass": "Default",
-        "pattern": "/PIN24#"
-      },
-      {
-        "netclass": "Default",
-        "pattern": "/PIN26#"
-      },
-      {
-        "netclass": "Default",
-        "pattern": "/PIN28#"
-      },
-      {
-        "netclass": "Default",
-        "pattern": "/PIN30#"
-      },
-      {
-        "netclass": "Default",
-        "pattern": "/PIN32#"
-      },
-      {
-        "netclass": "Default",
-        "pattern": "/PIN34#"
-      },
-      {
-        "netclass": "Default",
-        "pattern": "/USB_DM"
-      },
-      {
-        "netclass": "Default",
-        "pattern": "/USB_DP"
-      },
-      {
-        "netclass": "Default",
-        "pattern": "Net-(D2-Pad2)"
-      },
-      {
-        "netclass": "Default",
-        "pattern": "Net-(D4-Pad1)"
-      },
-      {
-        "netclass": "Default",
-        "pattern": "Net-(D4-Pad2)"
-      },
-      {
-        "netclass": "Default",
-        "pattern": "Net-(R1-Pad2)"
-      },
-      {
-        "netclass": "Default",
-        "pattern": "Net-(R10-Pad2)"
-      },
-      {
-        "netclass": "Default",
-        "pattern": "Net-(R2-Pad2)"
-      },
-      {
-        "netclass": "Default",
-        "pattern": "Net-(R3-Pad2)"
-      },
-      {
-        "netclass": "Default",
-        "pattern": "Net-(R5-Pad2)"
-      },
-      {
-        "netclass": "Default",
-        "pattern": "Net-(R7-Pad2)"
-      },
-      {
         "netclass": "Power",
         "pattern": "/VCC_BAR"
       },
       {
         "netclass": "Power",
-        "pattern": "/VCC_EXT"
-      },
-      {
-        "netclass": "Power",
-        "pattern": "/VCC_IN"
-      },
-      {
-        "netclass": "Power",
-        "pattern": "/VCC_USB"
-      },
-      {
-        "netclass": "Power",
-        "pattern": "/VDD"
+        "pattern": "VCC"
       },
       {
         "netclass": "Power",
@@ -763,7 +571,11 @@
       },
       {
         "netclass": "Power",
-        "pattern": "VCC"
+        "pattern": "VDD"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "/VCC_IN"
       }
     ]
   },
@@ -772,7 +584,7 @@
       "idf": "",
       "netlist": "Z80FDC.net",
       "plot": "./",
-      "specctra_dsn": "USBFDC3.dsn",
+      "specctra_dsn": "floptini.dsn",
       "step": "",
       "vrml": ""
     },
@@ -910,7 +722,7 @@
         "uuid": "df4307a4-10ea-4b81-9295-eaae54f9cd5b"
       }
     ],
-    "used_designators": "#FLG3,#PWR10,#PWR25-27,C1,D10,J3",
+    "used_designators": "#FLG2-4,#PWR1,#PWR10-11,#PWR19-20,#PWR24-33,C1,D10,J3,Q1-2,R7,R9-10,R12-14,RN3,U2,U6",
     "variants": []
   },
   "sheets": [
