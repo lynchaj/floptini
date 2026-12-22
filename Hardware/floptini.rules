@@ -36,14 +36,14 @@
     Power "Via[0-1]_600:400_um-Power"
   )
   (class default
-    "/~{DS3-RDY}" /~{DS0} /~{DS1} /~{DS2} /~{STEP} /~{WDATA} /~{WGATE} /~{RDATA}
-    "/~{RDY-DC}" "/GPIO-13" "/GPIO-7" "/GPIO-4" "/GPIO-17" "/GPIO-23" "/GPIO-24" "/GPIO-25"
-    "/GPIO-5" "/GPIO-6" "/GPIO-12" "Net-(D2-A)" "/GPIO-16" "/GPIO-10" "/GPIO-21" "/GPIO-20"
-    "Net-(D4-K)" "Net-(D4-A)" "/GPIO-19" "/GPIO-27" "/GPIO-18" "/GPIO-22" "/GPIO-26" "unconnected-(J3-Pin_3-Pad3)"
-    "unconnected-(J3-Pin_5-Pad5)" "unconnected-(J3-Pin_8-Pad8)" "unconnected-(J3-Pin_10-Pad10)" "unconnected-(J3-Pin_21-Pad21)" "unconnected-(J3-Pin_23-Pad23)" "unconnected-(J3-Pin_24-Pad24)" "unconnected-(J3-Pin_27-Pad27)" "unconnected-(J3-Pin_28-Pad28)"
-    "unconnected-(J3-MH-Pad41)" "unconnected-(J3-MH-Pad42)" "unconnected-(J3-MH-Pad43)" "unconnected-(J3-MH-Pad44)" /~{MTRON} /~{TRK00} /~{INDEX} /~{WPT}
-    "/~{HDL-DS}" /~{DIR} /~{SIDE1} "/~{INU-HDL}" "Net-(Q1-B)" "Net-(Q2-B)" "Net-(U6-Y6)" "Net-(U6-Y3)"
-    "Net-(U6-Y7)" "Net-(U6-Y5)" "Net-(U6-Y4)"
+    /GP0 /GP1 /GP2 /GP3 /GP4 /GP5 /GP6 /GP7
+    /GP8 /GP9 /GP10 /GP11 /GP12 /GP13 /GP14 /GP15
+    "/~{HDL-DS}" "/~{INU-HDL}" "/~{DS3-RDY}" /~{INDEX} /~{DS0} /~{DS1} /~{DS2} /~{MTRON}
+    /~{DIR} /~{STEP} /~{WDATA} /~{WGATE} /~{TRK00} /~{WPT} /~{RDATA} /~{SIDE1}
+    "/~{RDY-DC}" "Net-(D2-A)" "Net-(D4-K)" "Net-(D4-A)" "unconnected-(U5-NC-Pad1)" "Net-(R2-Pad1)" "Net-(R1-Pad1)" /GP18
+    /GP19 /GP17 "unconnected-(RN4-R7-Pad8)" "unconnected-(RN4-R8-Pad9)" /RUN /GP16 /GP20 "unconnected-(RN5-R6-Pad7)"
+    "unconnected-(RN5-R7-Pad8)" "unconnected-(RN5-R8-Pad9)" "unconnected-(U4-NC-Pad1)" "/3V3_EN" "/ADC_REF" /GP28 /GP27 /GP26
+    /GP22 /GP21 "unconnected-(RN3-R7-Pad8)" "unconnected-(U3-Pad12)" "unconnected-(U3-Pad13)"
     (clearance_class default)
     (via_rule default)
     (rule
@@ -54,7 +54,7 @@
     )
   )
   (class Power
-    VCC GND "/VCC_BAR" "/VCC_IN" VDD
+    VCC GND VDD
     (clearance_class Power)
     (via_rule Power)
     (rule

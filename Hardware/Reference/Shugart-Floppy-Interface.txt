@@ -1,0 +1,32 @@
+The most common pin names for the 34-pin Shugart minifloppy (SA400) interface follow a standard active-low convention, often written with a leading slash (/PIN), a trailing hash (PIN#), or a leading N (NPIN), alongside modern IBM PC equivalents where pins diverged. [1] (https://en.wikipedia.org/wiki/Floppy_disk_drive_interface), [2] (https://retrocmp.de/fdd/general/floppy-bus.htm), [3] (https://allpinouts.org/pinouts/connectors/data_storage/5-1-4-inch-floppy-34-pin/)
+All odd-numbered pins (1–33) serve as GND (Ground return) lines, while the even-numbered pins carry the active signals: [1] (https://allpinouts.org/pinouts/cables/data_storage/floppy/)
+
+Standard 34-Pin Shugart vs. IBM PC Signal Names
+
+
+Pin	Shugart SA400 Standard	Common Schematic / FDC Shorthand	IBM PC / Later Variants	Direction (Host ↔ Drive)
+2	/HEAD LOAD or /IN USE (varies)	/HDL / /INU	/DENSEL or /REDWC (Density Select)	Host → Drive
+4	/IN USE or /HEAD LOAD (varies)	/INU / /HDL	Reserved / N/C	Host → Drive
+6	/DRIVE SELECT 4 (or /DS3 0-indexed)	/DS4 (or /DS3)	Reserved / N/C (sometimes /RDY)	Host → Drive
+8	/INDEX or /INDEX/SECTOR	/INDEX or /IDX	/INDEX (INDEX#)	Drive → Host
+10	/DRIVE SELECT 1 (or /DS0 0-indexed)	/DS1 (or /DS0)	/MOTEA (Motor Enable A)	Host → Drive
+12	/DRIVE SELECT 2 (or /DS1 0-indexed)	/DS2 (or /DS1)	/DRVSB (Drive Select B)	Host → Drive
+14	/DRIVE SELECT 3 (or /DS2 0-indexed)	/DS3 (or /DS2)	/DRVSA (Drive Select A)	Host → Drive
+16	/MOTOR ON	/MOT or /MTRON	/MOTEB (Motor Enable B)	Host → Drive
+18	/DIRECTION SELECT	/DIR	/DIR (DIR#)	Host → Drive
+20	/STEP	/STEP or /STP	/STEP (STEP#)	Host → Drive
+22	/WRITE DATA	/WDATA or /WD	/WDATA	Host → Drive
+24	/WRITE GATE	/WGATE or /WG	/WGATE (WGATE#)	Host → Drive
+26	/TRACK 00	/TRK00 or /TRK0	/TRK0 (TRK0#)	Drive → Host
+28	/WRITE PROTECT	/WPT or /WP	/WPT (WPT#)	Drive → Host
+30	/READ DATA	/RDATA or /RD	/RDATA (RDATA#)	Drive → Host
+32	/SIDE SELECT	/SIDE1 or /SS	/HDSEL (Head Select)	Host → Drive
+34	/READY	/RDY	/DSKCHG (Disk Change)	Drive → Host
+
+
+Key Naming Conventions to Watch Out For
+
+• 1-Indexed vs. 0-Indexed Drive Selects: Original Shugart SA400 documentation numbers Drive Selects 1 through 4 (DS1–DS4), whereas many controllers and schematics (like NEC µPD765/Intel 8272 designs) zero-index them as 0 through 3 (DS0–DS3). [1] (https://allpinouts.org/pinouts/connectors/data_storage/5-1-4-inch-floppy-34-pin/)
+• Pins 2, 4, 6, and 34 Variations: Because early 5.25" single-sided drives didn't need density selection or disk change detection, manufacturers repurposed these four pins over time. On classic Shugart drives, Pin 34 is /RDY (Drive Ready), whereas on IBM PC-compatible drives it became /DSKCHG (Disk Change). Similarly, Pin 6 often carries /DS4 on 4-drive Shugart buses, or occasionally /RDY on modified drives. [1] (https://ptacts.uspto.gov/ptacts/public-informations/petitions/1556556/download-documents?artifactId=nmXmROpxO4KUofNf-LNMMar8sk10ctwMj8lxMjAbsDf2rFLGmC_bPSU), [2] (https://www.hermannseib.com/english/synths/ppg/wtfloppy.htm), [3] (https://www.scribd.com/document/40465454/Floppy-Drive-Pinouts-3), [4] (https://retrocmp.de/fdd/general/floppy-bus.htm), [5] (https://allpinouts.org/pinouts/connectors/data_storage/5-1-4-inch-floppy-34-pin/)
+• Active-Low Notation: Because all Shugart bus lines use open-collector TTL drivers pulled high, schematics and datasheets commonly mark active-low states using a leading slash (/STEP), a trailing # (STEP#), a leading N (NSTEP), or an overbar. [1] (https://en.wikipedia.org/wiki/Floppy_disk_drive_interface), [2] (https://allpinouts.org/pinouts/connectors/data_storage/5-1-4-inch-floppy-34-pin/), [3] (https://allpinouts.org/pinouts/cables/data_storage/floppy/), [4] (https://www.scribd.com/document/40465454/Floppy-Drive-Pinouts-3)
+

@@ -559,10 +559,6 @@
     "netclass_patterns": [
       {
         "netclass": "Power",
-        "pattern": "/VCC_BAR"
-      },
-      {
-        "netclass": "Power",
         "pattern": "VCC"
       },
       {
@@ -572,10 +568,6 @@
       {
         "netclass": "Power",
         "pattern": "VDD"
-      },
-      {
-        "netclass": "Power",
-        "pattern": "/VCC_IN"
       }
     ]
   },
@@ -722,7 +714,7 @@
         "uuid": "df4307a4-10ea-4b81-9295-eaae54f9cd5b"
       }
     ],
-    "used_designators": "#FLG2-4,#PWR1,#PWR10-11,#PWR19-20,#PWR24-33,C1,D10,J3,Q1-2,R7,R9-10,R12-14,RN3,U2,U6",
+    "used_designators": "#FLG1-4,#PWR1,#PWR5,#PWR7,#PWR10-11,#PWR16,#PWR19-33,C1,C12-13,D3,D10,J1-3,J5,JP1,Q1-2,R1-3,R5,R7,R9-10,R12-14,RN3-5,SW1,U1-6",
     "variants": []
   },
   "sheets": [
