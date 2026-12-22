@@ -33,6 +33,9 @@
   )
   (placement
     (component Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm
+      (place C14 65405 -80010 front 180 (PN 0.1u))
+    )
+    (component Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm::1
       (place C9 85090 -64000 front -90 (PN 0.1u))
       (place C10 114300 -64200 front -90 (PN 0.1u))
       (place C11 55880 -64000 front -90 (PN 0.1u))
@@ -58,9 +61,9 @@
       (place RN3 58420 -76860 front 0 (PN 10K))
     )
     (component "Package_DIP:DIP-14_W7.62mm_Socket_LongPads"
-      (place U1 60960 -71780 front 90 (PN 74HCT06))
-      (place U2 119380 -71620 front 90 (PN 74HCT06))
-      (place U3 90175 -71780 front 90 (PN 74HCT06))
+      (place U1 60960 -71780 front 90 (PN 74LS06))
+      (place U2 119380 -71620 front 90 (PN 74LS06))
+      (place U3 90175 -71780 front 90 (PN 74LS06))
     )
     (component Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal
       (place R4 54000 -49750 front 0 (PN 470))
@@ -71,23 +74,38 @@
       (place D4 64500 -57000 front 0 (PN LED))
     )
     (component "Package_TO_SOT_SMD:SOT-23-5"
-      (place U5 73980 -94131.954 front 90 (PN 74AHCT1G14))
-      (place U4 86680 -94131.954 front 90 (PN 74LVC1G14))
+      (place U5 73980 -95401.954 front 90 (PN 74AHCT1G14))
+      (place U4 86680 -95401.954 front 90 (PN 74LVC1G14))
     )
     (component Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal::1
-      (place R1 93000 -95941.954 front 90 (PN 33))
-      (place R2 80500 -95891.954 front 90 (PN 33))
+      (place R1 93000 -97211.954 front 90 (PN 33))
+      (place R2 80500 -97161.954 front 90 (PN 33))
     )
     (component Button_Switch_THT:SW_PUSH_6mm
       (place SW1 130659.972 -89046.634 front 0 (PN SW_Omron_B3FS))
     )
-    (component Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm::1
-      (place C12 84500 -90131.954 front 0 (PN 0.1u))
-      (place C13 72000 -90131.954 front 0 (PN 0.1u))
+    (component Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm::2
+      (place C12 84500 -91401.954 front 0 (PN 0.1u))
+      (place C13 72000 -91401.954 front 0 (PN 0.1u))
+    )
+    (component Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal::2
+      (place R3 140750 -64130 front -90 (PN 10K))
     )
   )
   (library
     (image Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm
+      (outline (polygon signal 0  -1045 1495  6045 1495  6045 -1495  -1045 -1495))
+      (outline (path signal 120  -120 1370  5120 1370))
+      (outline (path signal 120  -120 1033  -120 1370))
+      (outline (path signal 120  -120 -1370  -120 -1033))
+      (outline (path signal 120  5120 1370  5120 1033))
+      (outline (path signal 120  5120 -1033  5120 -1370))
+      (outline (path signal 120  5120 -1370  -120 -1370))
+      (outline (path signal 100  0 1250  5000 1250  5000 -1250  0 -1250  0 1250))
+      (pin Round[A]Pad_1600.000000_um 1 0 0)
+      (pin Round[A]Pad_1600.000000_um 2 5000 0)
+    )
+    (image Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm::1
       (outline (polygon signal 0  6045 1495  6045 -1495  -1045 -1495  -1045 1495))
       (outline (path signal 120  -120 -1370  -120 -1033))
       (outline (path signal 120  5120 -1370  -120 -1370))
@@ -425,7 +443,7 @@
       (pin Round[A]Pad_2000.000000_um (rotate 90) 2 0 -4500)
       (pin Round[A]Pad_2000.000000_um (rotate 90) 2@1 6500 -4500)
     )
-    (image Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm::1
+    (image Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm::2
       (outline (polygon signal 0  6045 -1495  -1045 -1495  -1045 1495  6045 1495))
       (outline (path signal 120  -120 1370  5120 1370))
       (outline (path signal 120  -120 1033  -120 1370))
@@ -436,6 +454,20 @@
       (outline (path signal 100  0 1250  5000 1250  5000 -1250  0 -1250  0 1250))
       (pin Round[A]Pad_1600.000000_um 1 0 0)
       (pin Round[A]Pad_1600.000000_um 2 5000 0)
+    )
+    (image Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal::2
+      (outline (polygon signal 0  8665 1495  8665 -1495  -1045 -1495  -1045 1495))
+      (outline (path signal 120  540 -1370  7080 -1370))
+      (outline (path signal 120  7080 -1370  7080 -1040))
+      (outline (path signal 120  540 -1040  540 -1370))
+      (outline (path signal 120  540 1040  540 1370))
+      (outline (path signal 120  540 1370  7080 1370))
+      (outline (path signal 120  7080 1370  7080 1040))
+      (outline (path signal 100  0 0  660 0))
+      (outline (path signal 100  7620 0  6960 0))
+      (outline (path signal 100  660 1250  660 -1250  6960 -1250  6960 1250  660 1250))
+      (pin Round[A]Pad_1600.000000_um 1 0 0)
+      (pin Round[A]Pad_1600.000000_um 2 7620 0)
     )
     (padstack Round[A]Pad_1600.000000_um
       (shape (circle F.Cu 1600))
@@ -514,14 +546,14 @@
   )
   (network
     (net VCC
-      (pins C9-1 C10-1 C11-1 RN1-1 RN2-1 U1-14 R4-1 R6-2 U5-5 U2-14 C12-1 J2-1 J2-2
-        C13-1 U3-14)
+      (pins C14-1 C9-1 C10-1 C11-1 RN1-1 RN2-1 U1-14 R4-1 R6-2 U5-5 U2-14 J2-1 J2-2
+        C13-1 R3-2 U3-14)
     )
     (net GND
-      (pins C9-2 C10-2 C11-2 H1-1 H2-1 H3-1 H4-1 J1-3 J1-8 J1-13 J1-18 J4-1 J4-3 J4-5
-        J4-7 J4-9 J4-11 J4-13 J4-15 J4-17 J4-19 J4-21 J4-23 J4-25 J4-27 J4-29 J4-31
-        J4-33 U1-7 D2-1 U5-3 RN4-1 SW1-2 SW1-2@1 U2-7 C12-2 U4-3 J2-3 J2-8 J2-13 J2-18
-        C13-2 RN3-1 U3-7)
+      (pins C14-2 C9-2 C10-2 C11-2 H1-1 H2-1 H3-1 H4-1 J1-3 J1-8 J1-13 J1-18 J4-1
+        J4-3 J4-5 J4-7 J4-9 J4-11 J4-13 J4-15 J4-17 J4-19 J4-21 J4-23 J4-25 J4-27
+        J4-29 J4-31 J4-33 U1-7 D2-1 U5-3 RN4-1 SW1-2 SW1-2@1 U2-7 C12-2 U4-3 J2-3
+        J2-8 J2-13 J2-18 C13-2 RN3-1 U3-7 U3-13)
     )
     (net /GP0
       (pins J1-1)
@@ -605,7 +637,7 @@
       (pins J4-22 R2-2)
     )
     (net "/~{WGATE}"
-      (pins J4-24 RN2-4 U1-2)
+      (pins J4-24 RN2-4 U1-2 R3-1)
     )
     (net "/~{TRK00}"
       (pins J4-26 RN2-5 U3-3)
@@ -659,7 +691,7 @@
       (pins SW1-1 SW1-1@1 J2-11)
     )
     (net VDD
-      (pins RN5-1 U4-5 J2-5)
+      (pins C12-1 RN5-1 U4-5 J2-5)
     )
     (net /GP16
       (pins RN5-5 J2-20 U3-8)
@@ -706,9 +738,6 @@
     (net "unconnected-(U3-Pad12)"
       (pins U3-12)
     )
-    (net "unconnected-(U3-Pad13)"
-      (pins U3-13)
-    )
     (class kicad_default /3V3_EN /ADC_REF /GP0 /GP1 /GP10 /GP11 /GP12 /GP13
       /GP14 /GP15 /GP16 /GP17 /GP18 /GP19 /GP2 /GP20 /GP21 /GP22 /GP26 /GP27
       /GP28 /GP3 /GP4 /GP5 /GP6 /GP7 /GP8 /GP9 /RUN "/~{DIR}" "/~{DS0}" "/~{DS1}"
@@ -717,8 +746,8 @@
       "/~{WGATE}" "/~{WPT}" "Net-(D2-A)" "Net-(D4-A)" "Net-(D4-K)" "Net-(R1-Pad1)"
       "Net-(R2-Pad1)" "unconnected-(RN3-R7-Pad8)" "unconnected-(RN4-R7-Pad8)"
       "unconnected-(RN4-R8-Pad9)" "unconnected-(RN5-R6-Pad7)" "unconnected-(RN5-R7-Pad8)"
-      "unconnected-(RN5-R8-Pad9)" "unconnected-(U3-Pad12)" "unconnected-(U3-Pad13)"
-      "unconnected-(U4-NC-Pad1)" "unconnected-(U5-NC-Pad1)"
+      "unconnected-(RN5-R8-Pad9)" "unconnected-(U3-Pad12)" "unconnected-(U4-NC-Pad1)"
+      "unconnected-(U5-NC-Pad1)"
       (circuit
         (use_via "Via[0-1]_600:400_um")
       )

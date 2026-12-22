@@ -43,7 +43,7 @@
     "/~{RDY-DC}" "Net-(D2-A)" "Net-(D4-K)" "Net-(D4-A)" "unconnected-(U5-NC-Pad1)" "Net-(R2-Pad1)" "Net-(R1-Pad1)" /GP18
     /GP19 /GP17 "unconnected-(RN4-R7-Pad8)" "unconnected-(RN4-R8-Pad9)" /RUN /GP16 /GP20 "unconnected-(RN5-R6-Pad7)"
     "unconnected-(RN5-R7-Pad8)" "unconnected-(RN5-R8-Pad9)" "unconnected-(U4-NC-Pad1)" "/3V3_EN" "/ADC_REF" /GP28 /GP27 /GP26
-    /GP22 /GP21 "unconnected-(RN3-R7-Pad8)" "unconnected-(U3-Pad12)" "unconnected-(U3-Pad13)"
+    /GP22 /GP21 "unconnected-(RN3-R7-Pad8)" "unconnected-(U3-Pad12)"
     (clearance_class default)
     (via_rule default)
     (rule

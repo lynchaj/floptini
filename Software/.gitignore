@@ -1,0 +1,23 @@
+# CMake & Pico SDK build directories
+build/
+cmake-build-*/
+
+# Compiled firmware & debug artifacts
+*.uf2
+*.elf
+*.elf.map
+*.bin
+*.hex
+*.dis
+*.o
+*.obj
+*.a
+
+# Generated PIO headers (rebuilt automatically by pioasm)
+*.pio.h
+
+# Editor & IDE metadata
+.vscode/
+*.swp
+*~
+.DS_Store
