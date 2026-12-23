@@ -1,3 +1,10 @@
 __pycache__/
 *.pyc
 *.lck
+
+# Python bytecode
+__pycache__/
+*.py[cod]
+
+# KiCad lockfiles
+*.lck
