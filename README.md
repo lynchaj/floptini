@@ -3,7 +3,7 @@ Open Source USB to Floppy Drive Controller for Retrobrewcomputers &amp; hobbyist
 
 Help Wanted: PC and Raspberry Pi Pico 2 (RP2350) software writers to write code for prototype USB to FDC module.  
 
-Note: there is no software for this project right now so if you plan to help with software expect to start at the beginning.  Raspberry Pi Pico 2 (RP2350) experience would be beneficial
+Note: there is only minimal, notional software for this project right now so if you plan to help with software expect to start at the beginning.  Raspberry Pi Pico 2 (RP2350) experience would be beneficial
 
 My intent is for this to be an ad-hoc team project with members having various specialities like software, firmware, hardware, disk formats, etc.
 
