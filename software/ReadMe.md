@@ -33,7 +33,7 @@ Floptini RP2350 Firmware Build & Bring-Up Setup (Debian Linux)
 
 Install the ARM cross-compiler toolchain, CMake build system, USB libraries (for picotool), Git, and minicom for the USB serial console:
 bash
-sudo apt update
+sudo apt update \
 sudo apt install -y \
     build-essential \
     cmake \
