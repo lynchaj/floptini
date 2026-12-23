@@ -13,6 +13,9 @@
 static bool is_hd_mode = true; // true = 1.44 MB HD (18 sec), false = 720 KB DD (9 sec)
 static uint8_t diag_track_buf[MAX_SECTORS_PER_TRACK * SECTOR_SIZE_BYTES];
 
+static uint8_t diag_cyl = 0; 
+static bool diag_head = false;
+
 // =========================================================================
 // USB CDC Formatted Print Helper
 // =========================================================================
@@ -61,6 +64,42 @@ static void cdc_print_menu(void) {
     cdc_printf(" [s] Show Drive Status (~WPT, ~RDY-DC)\r\n");
     cdc_printf(" [?] Show Menu\r\n");
 }
+
+static void cdc_dump_raw_flux(bool hard_sector_timed) {
+    size_t max_ticks = 0;
+    uint32_t *buf = pio_flux_get_shared_buf(&max_ticks);
+
+    floppy_drive_motor_on();
+    sleep_us(100);
+
+    size_t count = hard_sector_timed
+        ? pio_flux_capture_timed_ms(buf, max_ticks, 210)
+        : pio_flux_capture_revolution(buf, max_ticks, 600);
+
+    // Binary frame: 4-byte magic "FLUX" + uint32_t transition count + count * uint32_t ticks
+    uint8_t hdr[8];
+    hdr[0] = 'F'; hdr[1] = 'L'; hdr[2] = 'U'; hdr[3] = 'X';
+    uint32_t cnt32 = (uint32_t)count;
+    memcpy(&hdr[4], &cnt32, 4);
+
+    tud_cdc_write(hdr, 8);
+    tud_cdc_write_flush();
+
+    const uint8_t *byte_ptr = (const uint8_t *)buf;
+    size_t total_bytes = count * sizeof(uint32_t);
+    size_t sent = 0;
+    while (sent < total_bytes) {
+        uint32_t avail = tud_cdc_write_available();
+        if (avail > 0) {
+            size_t chunk = total_bytes - sent;
+            if (chunk > avail) chunk = avail;
+            sent += tud_cdc_write(byte_ptr + sent, (uint32_t)chunk);
+        }
+        tud_task();
+    }
+    tud_cdc_write_flush();
+}
+
 
 // =========================================================================
 // TinyUSB MSC Callbacks
@@ -164,6 +203,7 @@ static void cdc_task(void) {
                            is_hd_mode ? "1.44 MB HD (80x2x18)" : "720 KB DD (80x2x9)");
                 break;
             case '0':
+                diag_cyl = 0;
                 cdc_printf("\r\nRecalibrating to Track 0: %s\r\n",
                            floppy_drive_recalibrate() ? "OK" : "FAILED");
                 break;
@@ -180,6 +220,25 @@ static void cdc_task(void) {
             case '\r':
             case '\n':
                 cdc_print_menu();
+                break;
+            case 'x':
+                cdc_dump_raw_flux(false); // Soft-sector (~INDEX to ~INDEX) raw flux dump
+                break;
+            case 'X':
+                cdc_dump_raw_flux(true);  // Hard-sector / timed (210 ms) raw flux dump
+                break;
+            case '+':
+                floppy_drive_seek((uint8_t)(diag_cyl < 79 ? ++diag_cyl : 79));
+                cdc_printf("\r\nCylinder -> %u\r\n", diag_cyl);
+                break;
+            case '-':
+                floppy_drive_seek((uint8_t)(diag_cyl > 0 ? --diag_cyl : 0));
+                cdc_printf("\r\nCylinder -> %u\r\n", diag_cyl);
+                break;
+            case 'h':
+                diag_head = !diag_head;
+                gpio_put(FDD_PIN_SIDE1, diag_head ? 1 : 0);
+                cdc_printf("\r\nHead -> %u\r\n", diag_head ? 1 : 0);
                 break;
             default:
                 break;

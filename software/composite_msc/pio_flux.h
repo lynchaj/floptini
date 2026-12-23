@@ -31,4 +31,11 @@ bool floptini_hw_read_track(uint8_t cyl, uint8_t head, mfm_data_rate_t rate,
 bool floptini_hw_write_track(uint8_t cyl, uint8_t head, mfm_data_rate_t rate,
                              uint8_t sectors_per_track, const uint8_t *track_data_in);
 
+// Timed capture for hard-sectored disks (North Star / Vector Graphic) where ~INDEX fires every sector
+size_t pio_flux_capture_timed_ms(uint32_t *tick_buf, size_t max_ticks, uint32_t duration_ms);
+
+// Access the shared 65,000-entry flux buffer without extra SRAM allocation
+uint32_t *pio_flux_get_shared_buf(size_t *max_entries);
+
 #endif // FLOPTINI_PIO_FLUX_H
+

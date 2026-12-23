@@ -183,3 +183,42 @@ bool floptini_hw_write_track(uint8_t cyl, uint8_t head, mfm_data_rate_t rate,
 
     return pio_flux_write_revolution(shared_flux_buf, n, 500);
 }
+
+uint32_t *pio_flux_get_shared_buf(size_t *max_entries) {
+    if (max_entries) *max_entries = MAX_FLUX_TRANSITIONS;
+    return shared_flux_buf;
+}
+
+size_t pio_flux_capture_timed_ms(uint32_t *tick_buf, size_t max_ticks, uint32_t duration_ms) {
+    if (!tick_buf || max_ticks == 0) return 0;
+
+    pio_sm_set_enabled(flux_pio, sm_capture, false);
+    pio_sm_clear_fifos(flux_pio, sm_capture);
+    pio_sm_restart(flux_pio, sm_capture);
+    pio_sm_exec(flux_pio, sm_capture, pio_encode_jmp(off_capture));
+
+    dma_channel_config cfg = dma_channel_get_default_config(dma_chan_rx);
+    channel_config_set_transfer_data_size(&cfg, DMA_SIZE_32);
+    channel_config_set_read_increment(&cfg, false);
+    channel_config_set_write_increment(&cfg, true);
+    channel_config_set_dreq(&cfg, pio_get_dreq(flux_pio, sm_capture, false));
+
+    dma_channel_configure(
+        dma_chan_rx, &cfg,
+        tick_buf,
+        &flux_pio->rxf[sm_capture],
+        max_ticks,
+        false
+    );
+
+    dma_channel_start(dma_chan_rx);
+    pio_sm_set_enabled(flux_pio, sm_capture, true);
+
+    sleep_ms(duration_ms);
+
+    pio_sm_set_enabled(flux_pio, sm_capture, false);
+    uint32_t remaining = dma_channel_hw_addr(dma_chan_rx)->transfer_count;
+    dma_channel_abort(dma_chan_rx);
+
+    return max_ticks - remaining;
+}
