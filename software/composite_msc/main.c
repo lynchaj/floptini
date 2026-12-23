@@ -1,0 +1,214 @@
+#include <stdio.h>
+#include <stdarg.h>
+#include <string.h>
+#include "pico/stdlib.h"
+#include "bsp/board_api.h"
+#include "tusb.h"
+
+#include "floppy_drive.h"
+#include "pio_flux.h"
+#include "mfm_codec.h"
+#include "track_cache.h"
+
+static bool is_hd_mode = true; // true = 1.44 MB HD (18 sec), false = 720 KB DD (9 sec)
+static uint8_t diag_track_buf[MAX_SECTORS_PER_TRACK * SECTOR_SIZE_BYTES];
+
+// =========================================================================
+// USB CDC Formatted Print Helper
+// =========================================================================
+static void cdc_printf(const char *fmt, ...) {
+    if (!tud_cdc_connected()) return;
+    char buf[256];
+    va_list args;
+    va_start(args, fmt);
+    int len = vsnprintf(buf, sizeof(buf), fmt, args);
+    va_end(args);
+    if (len > 0) {
+        tud_cdc_write(buf, (uint32_t)len);
+        tud_cdc_write_flush();
+    }
+}
+
+static void cdc_print_track_report(const mfm_track_report_t *report) {
+    if (!report) return;
+    cdc_printf("\r\n=== NEC765 / IBM System/34 Track Metadata Report ===\r\n");
+    cdc_printf("IAM (0xFC) Found: %s | Sectors Seen: %u | CRC Errors: %u\r\n",
+               report->iam_found ? "YES" : "NO",
+               report->sectors_found,
+               report->crc_errors);
+    cdc_printf("Idx | C  | H | R  | N | Size | ID CRC (Read/Calc) | Data Mark | Data CRC (Read/Calc)\r\n");
+    cdc_printf("----+----+---+----+---+------+--------------------+-----------+----------------------\r\n");
+
+    for (uint8_t i = 0; i < report->sectors_found; i++) {
+        const mfm_sector_meta_t *m = &report->sectors[i];
+        uint16_t sz = (uint16_t)(128u << (m->size_code & 0x07u));
+        cdc_printf("%3u | %2u | %1u | %2u | %1u | %4u | 0x%04X / 0x%04X %s | %-9s | 0x%04X / 0x%04X %s\r\n",
+                   i,
+                   m->cyl, m->head, m->sector, m->size_code, sz,
+                   m->id_crc_read, m->id_crc_calc, m->id_valid ? "OK " : "ERR",
+                   m->deleted_data ? "DDAM(F8)" : "DAM(FB) ",
+                   m->data_crc_read, m->data_crc_calc, m->data_valid ? "OK " : "ERR");
+    }
+}
+
+static void cdc_print_menu(void) {
+    cdc_printf("\r\n=== Floptini Composite CDC + MSC Console ===\r\n");
+    cdc_printf(" [i] Inspect Track 0 Head 0 NEC765 Sector Metadata\r\n");
+    cdc_printf(" [g] Toggle Geometry (Current: %s)\r\n",
+               is_hd_mode ? "1.44 MB HD (18 sec/trk)" : "720 KB DD (9 sec/trk)");
+    cdc_printf(" [0] Recalibrate Drive (Seek Track 0)\r\n");
+    cdc_printf(" [f] Flush All Dirty Cache Tracks to Disk\r\n");
+    cdc_printf(" [s] Show Drive Status (~WPT, ~RDY-DC)\r\n");
+    cdc_printf(" [?] Show Menu\r\n");
+}
+
+// =========================================================================
+// TinyUSB MSC Callbacks
+// =========================================================================
+void tud_msc_inquiry_cb(uint8_t lun, uint8_t vendor_id[8],
+                        uint8_t product_id[16], uint8_t product_rev[4]) {
+    (void)lun;
+    memcpy(vendor_id,  "FLOPTINI", 8);
+    memcpy(product_id, "USB Floppy Drive", 16);
+    memcpy(product_rev, "1.0 ", 4);
+}
+
+bool tud_msc_test_unit_ready_cb(uint8_t lun) {
+    // Detect disk eject/swap via ~RDY-DC (Pin 34)
+    if (floppy_drive_disk_changed()) {
+        track_cache_invalidate_all();
+        if (!floppy_drive_clear_disk_change()) {
+            // No disk inserted in drive
+            tud_msc_set_sense(lun, SCSI_SENSE_NOT_READY, 0x3A, 0x00);
+            return false;
+        }
+        // New disk detected: notify host of Unit Attention (Medium May Have Changed)
+        tud_msc_set_sense(lun, SCSI_SENSE_UNIT_ATTENTION, 0x28, 0x00);
+        return false;
+    }
+    return true;
+}
+
+void tud_msc_capacity_cb(uint8_t lun, uint32_t *block_count, uint16_t *block_size) {
+    (void)lun;
+    *block_count = floppy_total_sectors();
+    *block_size  = SECTOR_SIZE_BYTES;
+}
+
+bool tud_msc_start_stop_cb(uint8_t lun, uint8_t power_condition, bool start, bool load_eject) {
+    (void)lun;
+    (void)power_condition;
+    if (load_eject && !start) {
+        track_cache_flush_all();
+        track_cache_invalidate_all();
+        floppy_drive_motor_off();
+    }
+    return true;
+}
+
+int32_t tud_msc_read10_cb(uint8_t lun, uint32_t lba, uint32_t offset,
+                          void *buffer, uint32_t bufsize) {
+    (void)lun;
+    return track_cache_read(lba, offset, buffer, bufsize);
+}
+
+int32_t tud_msc_write10_cb(uint8_t lun, uint32_t lba, uint32_t offset,
+                           uint8_t *buffer, uint32_t bufsize) {
+    (void)lun;
+    if (floppy_drive_is_write_protected()) {
+        tud_msc_set_sense(lun, SCSI_SENSE_DATA_PROTECT, 0x27, 0x00);
+        return -1;
+    }
+    return track_cache_write(lba, offset, buffer, bufsize);
+}
+
+bool tud_msc_is_writable_cb(uint8_t lun) {
+    (void)lun;
+    return !floppy_drive_is_write_protected();
+}
+
+int32_t tud_msc_scsi_cb(uint8_t lun, uint8_t const scsi_cmd[16],
+                        void *buffer, uint16_t bufsize) {
+    (void)scsi_cmd;
+    (void)buffer;
+    (void)bufsize;
+    tud_msc_set_sense(lun, SCSI_SENSE_ILLEGAL_REQUEST, 0x20, 0x00);
+    return -1;
+}
+
+// =========================================================================
+// TinyUSB CDC Serial Console Task
+// =========================================================================
+static void cdc_task(void) {
+    if (!tud_cdc_available()) return;
+
+    char buf[32];
+    uint32_t count = tud_cdc_read(buf, sizeof(buf));
+    for (uint32_t i = 0; i < count; i++) {
+        switch (buf[i]) {
+            case 'i': {
+                mfm_data_rate_t rate = is_hd_mode ? MFM_RATE_HD_500K : MFM_RATE_DD_250K;
+                uint8_t spt = is_hd_mode ? 18 : 9;
+                mfm_track_report_t report;
+                cdc_printf("\r\nCapturing Track 0, Head 0...\r\n");
+                bool ok = floppy_drive_read_track(0, 0, rate, spt, diag_track_buf, &report);
+                cdc_print_track_report(&report);
+                cdc_printf("Track Decode Status: %s\r\n", ok ? "SUCCESS" : "PARTIAL / ERRORS");
+                break;
+            }
+            case 'g':
+                track_cache_flush_all();
+                is_hd_mode = !is_hd_mode;
+                track_cache_init(80, 2, is_hd_mode ? 18 : 9);
+                cdc_printf("\r\nGeometry switched to: %s\r\n",
+                           is_hd_mode ? "1.44 MB HD (80x2x18)" : "720 KB DD (80x2x9)");
+                break;
+            case '0':
+                cdc_printf("\r\nRecalibrating to Track 0: %s\r\n",
+                           floppy_drive_recalibrate() ? "OK" : "FAILED");
+                break;
+            case 'f':
+                cdc_printf("\r\nFlushing track cache: %s\r\n",
+                           track_cache_flush_all() ? "OK" : "ERROR");
+                break;
+            case 's':
+                cdc_printf("\r\nDrive Status -> Write-Protected: %s | Disk-Changed: %s\r\n",
+                           floppy_drive_is_write_protected() ? "YES" : "NO",
+                           floppy_drive_disk_changed() ? "YES" : "NO");
+                break;
+            case '?':
+            case '\r':
+            case '\n':
+                cdc_print_menu();
+                break;
+            default:
+                break;
+        }
+    }
+}
+
+// =========================================================================
+// Main Entry Point
+// =========================================================================
+int main(void) {
+    board_init();
+
+    // 1. Force all Shugart outputs safe (HIGH/inactive) before USB enumeration
+    floppy_drive_init(0);
+
+    // 2. Initialize PIO state machines & DMA channels for ~RDATA / ~WDATA
+    pio_flux_init();
+
+    // 3. Initialize 16-slot (144 KB) RAM track cache (default 1.44 MB HD)
+    track_cache_init(80, 2, 18);
+
+    // 4. Start TinyUSB Composite CDC + MSC device stack
+    tusb_init();
+
+    while (true) {
+        tud_task();          // Service USB endpoints
+        cdc_task();          // Service serial diagnostic commands
+        track_cache_task();  // Flush dirty tracks after 500 ms idle
+        floppy_drive_task(); // Spin down drive motor after 3 s idle
+    }
+}

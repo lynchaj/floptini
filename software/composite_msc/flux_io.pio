@@ -1,0 +1,41 @@
+; =========================================================================
+; Floptini RP2350 PIO State Machines: Flux Capture (~RDATA) & Playback (~WDATA)
+; =========================================================================
+; System Clock: 150 MHz | Clock Divider: 6.0 -> 25 MHz (40 ns per PIO cycle)
+;
+; Pin Mapping (Active-HIGH at RP2350 GPIO after PCB inverting buffers):
+;   GP2 = ~RDATA (Input)
+;   GP3 = ~WDATA (Output, SET)
+;   GP4 = ~INDEX (Input)
+;   GP5 = ~WGATE (Controlled by C driver for safety interlock)
+
+.program flux_capture
+; IN pin 0 = GP2 (~RDATA), JMP pin = GP2 (~RDATA)
+; 2 cycles per loop = 80 ns tick resolution
+.wrap_target
+    mov x, ~null            ; X = 0xFFFFFFFF countdown timer
+wait_high:
+    jmp pin, edge_seen      ; Jump when ~RDATA pulse goes HIGH
+    jmp x-- wait_high       ; 2 cycles total per iteration = 80 ns
+edge_seen:
+    mov isr, ~x             ; Invert countdown to get elapsed 80 ns ticks
+    push noblock            ; Push 32-bit interval to RX FIFO for DMA
+    wait 0 pin 0            ; Wait for ~RDATA pulse (~150-500 ns) to return LOW
+.wrap
+
+.program flux_write
+; SET pin 0 = GP3 (~WDATA)
+; Pulls 32-bit interval (in 80 ns ticks) from TX FIFO (via DMA)
+; Waits (N - 1) * 80 ns, then emits a ~240 ns (6-cycle) pulse on GP3 (~WDATA)
+.wrap_target
+    pull block              ; Fetch next interval in 80 ns ticks into OSR
+    mov x, osr              ; Load countdown X
+    jmp !x pulse_out        ; Guard against zero interval
+    jmp x-- delay_loop      ; Subtract 1 tick for pulse overhead
+delay_loop:
+    nop                     ; 1 cycle
+    jmp x-- delay_loop      ; 1 cycle -> 2 cycles total per tick (80 ns)
+pulse_out:
+    set pins, 1 [5]         ; Assert GP3 HIGH (drives ~WDATA LOW) for 6 cycles (240 ns)
+    set pins, 0             ; Deassert GP3 LOW (releases ~WDATA HIGH)
+.wrap
