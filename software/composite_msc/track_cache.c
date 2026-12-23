@@ -27,6 +27,22 @@ static bool hw_write_physical_track(uint8_t cyl, uint8_t head, const uint8_t *tr
 // Geometry & LBA <-> CHS Translation
 // =========================================================================
 void track_cache_init(uint16_t cylinders, uint8_t heads, uint8_t sectors_per_track) {
+    #include "hardware/regs/addressmap.h"
+    // pico-sdk exposes __psram_size (or pico_get_psram_size() in SDK 2.x)
+
+    #define SRAM_CACHE_SLOTS   8     // 72 KB in internal RP2350 SRAM
+    #define PSRAM_CACHE_SLOTS  160   // 1.44 MB (80 cyl * 2 heads) in external QSPI PSRAM
+
+    static track_slot_t sram_pool[SRAM_CACHE_SLOTS];
+    static track_slot_t __attribute__((section(".psram"))) psram_pool[PSRAM_CACHE_SLOTS];
+
+    static track_slot_t *active_pool = sram_pool;
+    static int active_slot_count     = SRAM_CACHE_SLOTS;
+
+    // Inside track_cache_init():
+    // If PSRAM is detected (size >= 2 MB), switch active_pool = psram_pool and active_slot_count = 160;
+    // otherwise keep active_pool = sram_pool and active_slot_count = 8.
+
     geom.cylinders         = cylinders;
     geom.heads             = heads;
     geom.sectors_per_track = sectors_per_track;
