@@ -20,6 +20,9 @@ Unlike inexpensive off-the-shelf USB floppy drives that only understand 1.44 MB 
 * [Retrobrew Computers Thread: USB to FDC Devices](https://retrobrewcomputers.org&)
 * [Retrobrew Computers Thread: Generic USB to 3.5" Floppy Replacement Circuits](https://retrobrewcomputers.org&)
 
+* **Optional Drop-In Upgrade (`Pimoroni Pico Plus 2`):**  
+  Floptini v1.0 works out of the box with a standard **Raspberry Pi Pico 2** (`520 KB` SRAM). Builders who want to cache an entire `1.44 MB` floppy disk in RAM at once or capture multi-revolution raw flux buffers can drop a **Pimoroni Pico Plus 2** (`8 MB` onboard QSPI PSRAM, `16 MB` Flash, USB-C) straight into the same 40-pin DIP socket with **zero PCB modifications** (`-DPICO_BOARD=pimoroni_pico_plus2`).
+
 ---
 
 ## Theory of Operations (Beginner-Friendly Overview)
@@ -93,5 +96,8 @@ floptini/
   No cost for contributors willing to build, test, and help develop or verify software. Contact the maintainer via GitHub Discussions or the Retrobrew Computers forum to arrange a prototype PCB.
 * **Which KiCad version was used?**  
   The hardware files in `hardware/` were created in KiCad 10.
+* **Can I expand Floptini's RAM for whole-disk caching?**  
+  Yes. On Floptini v1.0, swapping in a **Pimoroni Pico Plus 2** adds `8 MB` of memory-mapped QSPI PSRAM via internal `GP47` without using any of the 40 edge-header pins.
+
 
 **Floppy disks forever!**
