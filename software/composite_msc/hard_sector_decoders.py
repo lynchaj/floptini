@@ -5,7 +5,6 @@ Hard-Sector Vintage Disk Decoders for Floptini RP2350:
   - Vector Graphic / Micropolis (16 hard sectors -> .VGI)
 """
 import numpy as np
-from floptini_flux_tool import quantize_to_bitcells
 
 
 def northstar_checksum(data: bytes) -> int:
@@ -32,12 +31,13 @@ def _extract_aligned_bytes(bits: np.ndarray, start_bit: int, byte_count: int) ->
     return bytes(out)
 
 
-def decode_northstar_track(ticks_80ns: np.ndarray):
+def decode_northstar_track(ticks_80ns: np.ndarray, pad_missing: bool = True):
     """
     Auto-detect and decode a 10-sector North Star track (DD 512B MFM or SD 256B FM).
-    Returns (format_label, sectors_dict) where sectors_dict maps sector_idx (0..9) -> bytes.
+    Returns (format_label, sectors_list) where sectors_list has 10 entries (bytes or None).
     """
     # Try Double-Density MFM (250 kbps, 2000 ns bitcell, 512-byte sectors, sync = 0x00*4 + 0xFB 0xFB)
+    from floptini_flux_tool import quantize_to_bitcells
     for label, cell_ns, sec_size, is_dd in (
         ("NS-DD-512", 2000.0, 512, True),
         ("NS-SD-256", 4000.0, 256, False),
@@ -78,20 +78,22 @@ def decode_northstar_track(ticks_80ns: np.ndarray):
                         continue
             pos += 1
 
-        if len(found_sectors) >= 8:
+        if len(found_sectors) >= (8 if pad_missing else 1):
             # Pad any missing sector with 0xE5 so track geometry stays aligned
             while len(found_sectors) < 10:
-                found_sectors.append(b"\xE5" * sec_size)
+                found_sectors.append(b"\xE5" * sec_size if pad_missing else None)
             return label, found_sectors[:10]
 
     return None
 
 
-def decode_vector_graphic_track(ticks_80ns: np.ndarray, expected_cyl: int):
+def decode_vector_graphic_track(ticks_80ns: np.ndarray, expected_cyl: int, pad_missing: bool = True):
     """
     Decode a 16-sector Vector Graphic / Micropolis MFM track (250 kbps, 256-byte sectors).
     Frame: [0x00 preamble] [0xFF] [0x87] [Track] [Sector 0..15] [0x00] [256B Data] [Checksum]
     """
+    from floptini_flux_tool import quantize_to_bitcells
+
     bits = quantize_to_bitcells(ticks_80ns, 2000.0)
     n_bits = len(bits)
     if n_bits < 270 * 16:
@@ -107,16 +109,76 @@ def decode_vector_graphic_track(ticks_80ns: np.ndarray, expected_cyl: int):
             sec_id = hdr[3] & 0x0F
             if trk_id == expected_cyl and sec_id not in sector_map:
                 payload = _extract_aligned_bytes(bits, pos + 5 * 16, 256)
-                sector_map[sec_id] = payload
-                pos += 262 * 16
-                continue
+                csum_read = _extract_aligned_bytes(bits, pos + 261 * 16, 1)[0]
+                csum_calc = 0
+                for b in hdr[1:5] + payload:
+                    csum_calc = (csum_calc + b + (csum_calc >> 8)) & 0xFF
+                if csum_read == csum_calc:
+                    sector_map[sec_id] = payload
+                    pos += 262 * 16
+                    continue
         pos += 1
 
-    if len(sector_map) < 10:
+    if len(sector_map) < (10 if pad_missing else 1):
         return None
 
-    ordered = [sector_map.get(s, b"\xE5" * 256) for s in range(16)]
+    default_val = (b"\xE5" * 256) if pad_missing else None
+    ordered = [sector_map.get(s, default_val) for s in range(16)]
     return "VG-MFM-256", ordered
+
+
+def capture_and_decode_hard_sector_track(
+    dev,
+    mode: str,
+    expected_cyl: int,
+    max_attempts: int = 3,
+    hard_sector: bool = True,
+):
+    """
+    Capture and decode a North Star ('nsi', 10 sectors) or Vector Graphic ('vgi', 16 sectors)
+    track, re-reading up to `max_attempts` times and merging clean sectors across reads.
+    Returns (ticks, decoded_tuple_or_None, attempts_used).
+    """
+    total_secs = 10 if mode == "nsi" else 16
+    merged = [None] * total_secs
+    best_ticks = None
+    best_label = None
+    sec_size = 256
+
+    for attempt in range(1, max(1, max_attempts) + 1):
+        ticks = dev.capture_flux(hard_sector=hard_sector)
+        if best_ticks is None:
+            best_ticks = ticks
+
+        res = (
+            decode_northstar_track(ticks, pad_missing=False)
+            if mode == "nsi"
+            else decode_vector_graphic_track(ticks, expected_cyl, pad_missing=False)
+        )
+        if res is None:
+            continue
+
+        label, secs = res
+        if best_label is None:
+            best_label = label
+
+        for idx in range(min(total_secs, len(secs))):
+            if secs[idx] is not None:
+                sec_size = len(secs[idx])
+                if merged[idx] is None:
+                    merged[idx] = secs[idx]
+                    best_ticks = ticks
+
+        if all(s is not None for s in merged):
+            return best_ticks, (best_label, merged), attempt
+
+    good_count = sum(1 for s in merged if s is not None)
+    min_required = 8 if mode == "nsi" else 10
+    if good_count < min_required:
+        return best_ticks, None, max(1, max_attempts)
+
+    padded = [s if s is not None else (b"\xE5" * sec_size) for s in merged]
+    return best_ticks, (best_label, padded), max(1, max_attempts)
 
 
 def write_raw_sector_image(filename: str, track_sectors_list: list):

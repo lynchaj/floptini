@@ -8,3 +8,13 @@ __pycache__/
 
 # KiCad lockfiles
 *.lck
+
+# Captured floppy images & temporary patches
+*.img
+*.imd
+*.scp
+*.nsi
+*.vgi
+*.patch
+*.rej
+__pycache__/
