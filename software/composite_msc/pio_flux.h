@@ -17,7 +17,7 @@
 #define FLOPTINI_PIN_LED        17
 
 // Maximum transitions per revolution (~100,000 max at 500 kbps HD + margin)
-#define MAX_FLUX_TRANSITIONS    65000
+#define MAX_FLUX_TRANSITIONS 82000
 
 void pio_flux_init(void);
 

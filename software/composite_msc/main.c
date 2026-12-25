@@ -16,6 +16,83 @@ static uint8_t diag_track_buf[MAX_SECTORS_PER_TRACK * SECTOR_SIZE_BYTES];
 static uint8_t diag_cyl = 0; 
 static bool diag_head = false;
 
+static void cdc_write_raw_flux(void) {
+    // Read 5-byte header: uint32_t count + uint8_t is_hd
+    uint8_t hdr[5];
+    size_t got = 0;
+    uint32_t start_ms = to_ms_since_boot(get_absolute_time());
+    while (got < sizeof(hdr)) {
+        if (tud_cdc_available()) {
+            got += tud_cdc_read(hdr + got, (uint32_t)(sizeof(hdr) - got));
+        }
+        tud_task();
+        if (to_ms_since_boot(get_absolute_time()) - start_ms > 2000) {
+            tud_cdc_write("WRER", 4);
+            tud_cdc_write_flush();
+            return;
+        }
+    }
+
+    uint32_t count = 0;
+    memcpy(&count, &hdr[0], 4);
+    uint8_t is_hd = hdr[4];
+
+    size_t max_ticks = 0;
+    uint32_t *buf = pio_flux_get_shared_buf(&max_ticks);
+
+    if (count == 0 || count > max_ticks) {
+        // Drain incoming bytes if oversized so serial stream stays synchronized
+        size_t to_drain = count * sizeof(uint32_t);
+        uint8_t discard[64];
+        while (to_drain > 0) {
+            if (tud_cdc_available()) {
+                size_t chunk = to_drain > sizeof(discard) ? sizeof(discard) : to_drain;
+                to_drain -= tud_cdc_read(discard, (uint32_t)chunk);
+            }
+            tud_task();
+        }
+        tud_cdc_write("WRSZ", 4);
+        tud_cdc_write_flush();
+        return;
+    }
+
+    // Receive count * uint32_t 80 ns flux intervals over USB CDC
+    uint8_t *byte_ptr = (uint8_t *)buf;
+    size_t total_bytes = count * sizeof(uint32_t);
+    size_t recvd = 0;
+    start_ms = to_ms_since_boot(get_absolute_time());
+    while (recvd < total_bytes) {
+        if (tud_cdc_available()) {
+            size_t chunk = total_bytes - recvd;
+            recvd += tud_cdc_read(byte_ptr + recvd, (uint32_t)chunk);
+            start_ms = to_ms_since_boot(get_absolute_time());
+        }
+        tud_task();
+        if (to_ms_since_boot(get_absolute_time()) - start_ms > 3000) {
+            tud_cdc_write("WRER", 4);
+            tud_cdc_write_flush();
+            return;
+        }
+    }
+
+    if (floppy_drive_is_write_protected()) {
+        tud_cdc_write("WRWP", 4);
+        tud_cdc_write_flush();
+        return;
+    }
+
+    floppy_drive_motor_on();
+    gpio_put(FLOPTINI_PIN_DENSITY, is_hd ? 1 : 0);
+    sleep_us(200);
+
+    bool ok = pio_flux_write_revolution(buf, count, 600);
+    tud_cdc_write(ok ? "WROK" : "WRER", 4);
+    tud_cdc_write_flush();
+}
+
+
+
+
 // =========================================================================
 // USB CDC Formatted Print Helper
 // =========================================================================
@@ -240,6 +317,11 @@ static void cdc_task(void) {
                 gpio_put(FDD_PIN_SIDE1, diag_head ? 1 : 0);
                 cdc_printf("\r\nHead -> %u\r\n", diag_head ? 1 : 0);
                 break;
+
+            case 'w':
+                cdc_write_raw_flux();
+                break;
+
             default:
                 break;
         }
