@@ -6,7 +6,7 @@ import struct
 import time
 import numpy as np
 import serial
-from flux_codec import auto_decode_track
+from flux_decode import auto_decode_track
 
 
 class FloptiniSerial:
@@ -64,17 +64,12 @@ def capture_and_decode_track(
     expected_sectors: int = None,
     hard_sector: bool = False,
 ):
-    """
-    Capture and decode an IBM FM/MFM track, automatically re-reading up to
-    `max_attempts` times if any sector fails CRC-16 or is missing, merging
-    good sectors across attempts.
-    Returns (ticks, decoded_tuple_or_None, attempts_used).
-    """
+    """Capture and decode an IBM FM/MFM track, merging good sectors across up to `max_attempts` reads."""
     best_ticks = None
     best_label = None
     best_mode = None
     sector_order = []
-    merged_sectors = {}  # sec_id -> sector tuple
+    merged_sectors = {}
 
     for attempt in range(1, max(1, max_attempts) + 1):
         ticks = dev.capture_flux(hard_sector=hard_sector)
