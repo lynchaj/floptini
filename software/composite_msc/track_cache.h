@@ -7,7 +7,7 @@
 
 #define SECTOR_SIZE_BYTES       512
 #define MAX_SECTORS_PER_TRACK   18    // 1.44 MB HD max (9 for 720 KB DD)
-#define TRACK_CACHE_SLOTS       8    // 16 * 9 KB = 144 KB of RP2350 SRAM
+#define TRACK_CACHE_SLOTS 8
 #define FLUSH_DELAY_MS          500   // Coalesce burst FAT writes for 500 ms
 
 typedef struct {

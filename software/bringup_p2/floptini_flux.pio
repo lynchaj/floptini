@@ -1,0 +1,67 @@
+.program flux_capture
+; Clocked at sys_clk (150 MHz -> 6.667 ns/tick)
+; JMP pin = PIN_RDATA (active-high at Pico)
+; Side-set / wait pins: PIN_INDEX (GP4, active-high at Pico)
+
+    wait 0 gpio 4           ; Ensure INDEX is inactive first
+    wait 1 gpio 4           ; Sync start to INDEX leading edge
+    set x, 0                ; Clear interval counter
+    mov x, ~x               ; X = 0xFFFFFFFF (counts down)
+
+.wrap_target
+wait_high:
+    jmp pin got_edge        ; RDATA asserted (active-high at Pico)?
+    jmp x-- wait_high       ; Decrement timer while RDATA is low
+    jmp push_val            ; Overflow protection (~28.6s)
+
+got_edge:
+    in x, 32                ; Push remaining down-counter to RX FIFO
+    push noblock
+    mov x, ~null            ; Reset counter to 0xFFFFFFFF
+
+wait_low:
+    jmp pin wait_low_dec    ; Wait for RDATA pulse to return inactive
+    jmp wait_high
+wait_low_dec:
+    jmp x-- wait_low
+    jmp wait_high
+
+push_val:
+    in x, 32
+    push noblock
+    mov x, ~null
+.wrap
+
+
+.program flux_write
+; Clocked at sys_clk (150 MHz -> 6.667 ns/tick)
+; OUT pins: PIN_WDATA (GP3, 1 bit)
+; SET pins: PIN_WGATE (GP5, 1 bit)
+; Each 32-bit TX FIFO word = delay ticks before next WDATA flux reversal (0 = end of track)
+
+    pull block              ; Pre-load first interval
+    mov x, osr
+    jmp !x done             ; Abort if 0
+    wait 0 gpio 4           ; Ensure INDEX is inactive
+    wait 1 gpio 4           ; Sync write start to INDEX leading edge
+    set pins, 1             ; Assert ~WGATE (active-high at Pico)
+
+.wrap_target
+delay_loop:
+    jmp x-- delay_loop      ; Wait cell delay
+    set x, 29               ; ~200 ns WDATA pulse width (30 ticks @ 150 MHz)
+    mov pins, ~null         ; Assert ~WDATA (1)
+pulse_loop:
+    jmp x-- pulse_loop
+    mov pins, null          ; Deassert ~WDATA (0)
+    pull ifempty block      ; Fetch next interval
+    mov x, osr
+    jmp !x done             ; 0 sentinel ends write cleanly
+.wrap
+
+done:
+    mov pins, null          ; Ensure ~WDATA = 0
+    set pins, 0             ; Deassert ~WGATE = 0
+idle_halt:
+    jmp idle_halt
+

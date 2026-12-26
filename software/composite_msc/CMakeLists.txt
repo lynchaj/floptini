@@ -26,6 +26,10 @@ target_include_directories(floptini_composite_msc PRIVATE
     ${CMAKE_CURRENT_LIST_DIR}
 )
 
+target_compile_definitions(floptini_composite_msc PRIVATE
+    PICO_RP2350_PSRAM_CS_PIN=47
+)
+
 target_link_libraries(floptini_composite_msc
     pico_stdlib
     hardware_pio
