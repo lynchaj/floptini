@@ -4,7 +4,7 @@
 
 Unlike standard USB floppy drives—which rely on fixed-function controller ASICs that only understand 1.44 MB / 720 KB DOS disks—Floptini uses the RP2350's **Programmable I/O (PIO)** state machines and DMA engine to capture and generate raw magnetic flux transitions directly at **80 ns resolution** (`12.5 MHz` effective sampling). This allows Floptini to act simultaneously as:
 1. **A Plug-and-Play USB Mass Storage Drive (MSC):** Insert an IBM-formatted floppy disk and browse, read, and write files directly in your desktop file manager without special drivers.
-2. **A Raw Flux Preservation & Write-Back Tool (CDC + Python Suite):** Archive copy-protected, skewed, single-density FM, double-density MFM, and vintage S-100 hard-sectored disks (North Star, Vector Graphic / Micropolis) to `.SCP`, `.IMD`, `.IMG`, `.NSI`, and `.VGI` formats—and write `.IMG` or `.IMD` images back onto physical media.
+2. **A Raw Flux Preservation & Write-Back Tool (CDC + Python Suite):** Archive copy-protected, skewed, single-density FM, double-density MFM, and vintage S-100 hard-sectored disks (North Star, Vector Graphic / Micropolis) to `.SCP`, `.IMD`, `.IMG`, `.NSI`, and `.VGI` formats—and write `.IMG`, `.IMD`, `.SCP`, `.NSI`, or `.VGI` images back onto physical media.
 
 ---
 
@@ -19,7 +19,7 @@ Floptini's RP2350 PIO state machine measures the exact time between consecutive 
 
 ### 2. Dual-Personality USB Composite Firmware
 When plugged into a PC, Floptini enumerates as a **TinyUSB Composite Device** providing two interfaces at once:
-* **USB Mass Storage (MSC):** Presents the floppy drive as a standard removable block device (`FLOPTINI USB Floppy Drive`). An **8-slot LRU RAM track cache** (`72 KB`) buffers full tracks in RP2350 SRAM and coalesces burst FAT directory/allocation writes for `500 ms` before committing them to disk, dramatically reducing head thrashing and media wear.
+* **USB Mass Storage (MSC):** Presents the floppy drive as a standard removable block device (`FLOPTINI USB Floppy Drive`). An **LRU RAM track cache** buffers full tracks in RP2350 SRAM and coalesces burst FAT directory/allocation writes for `500 ms` before committing them to disk, dramatically reducing head thrashing and media wear.
 * **USB Serial Diagnostic & Flux Console (CDC `/dev/ttyACM0`):** Provides an interactive terminal menu (`?`) for manual head stepping, drive status checks (`~WPT` write-protect, `~RDY-DC` disk-change), NEC765/System-34 track metadata inspection, and high-speed binary flux streaming (`x`, `X`, and `w` commands) for the host Python suite.
 
 ### 3. Write Precompensation on Inner Cylinders
@@ -59,13 +59,16 @@ Floptini interfaces the 3.3V RP2350 to standard 5V TTL open-collector Shugart fl
 
 ## Host-Side Python Suite (`software/composite_msc/`)
 
-The host software is organized into small, modular Python files with zero circular dependencies:
+The host software is organized into 8 compact, single-responsibility Python modules with zero circular dependencies:
 
-* **`floptini_flux_tool.py`**: Main CLI tool for multi-track disk capture, write-back, single-track pulse histograms, and offline `.IMD` -> `.IMG` conversion.
-* **`flux_codec.py`**: 80 ns PIO timing constants, CRC-16/CCITT-FALSE, phase-locked-loop (PLL) bitcell quantizer, IBM System/34 MFM (`500`/`300`/`250 kbps`) & IBM 3740 FM (`250`/`150`/`125 kbps`) decoders, and full-track FM/MFM flux encoders with write precompensation.
+* **`floptini_flux_tool.py`**: Main CLI entry point orchestrating multi-track disk capture, write-back, single-track pulse histograms, and offline `.IMD` -> `.IMG` conversion.
 * **`floptini_serial.py`**: USB CDC serial driver (`'x'` soft-sector capture, `'X'` 210 ms hard-sector capture, `'w'` binary track write) and sector-merging multi-read retry loop.
-* **`image_formats.py`**: Pure-Python readers and exporters for `.IMG` raw sector images, Dave Dunfield `.IMD` archives, and 25 ns SuperCard Pro `.SCP` raw flux images.
-* **`hard_sector_decoders.py`**: Specialized decoders and retry mergers for **North Star Horizon/Advantage** (10 hard sectors, `.NSI`) and **Vector Graphic / Micropolis** (16 hard sectors, `.VGI`).
+* **`flux_decode.py`**: 80 ns PIO timing constants, CRC-16/CCITT-FALSE, phase-locked-loop (PLL) bitcell quantizer, and IBM System/34 MFM (`500`/`300`/`250 kbps`) & IBM 3740 FM (`250`/`150`/`125 kbps`) decoders.
+* **`flux_encode.py`**: Full-track IBM System/34 MFM and IBM 3740 FM flux encoders with inner-cylinder write precompensation (`±120 ns`).
+* **`hard_sector_decode.py`**: Specialized decoders and retry mergers for **North Star Horizon/Advantage** (10 hard sectors, `.NSI`) and **Vector Graphic / Micropolis** (16 hard sectors, `.VGI`).
+* **`hard_sector_encode.py`**: Track encoders and file readers/writers for `.NSI` and `.VGI` hard-sectored disk images.
+* **`image_io.py`**: Pure-Python standard-library readers and writers for raw mountable `.IMG` sector images and Dave Dunfield `.IMD` archives.
+* **`scp_io.py`**: Reader and exporter for 25 ns SuperCard Pro (`.SCP`) raw flux archives.
 
 ### Installing Host Dependencies (Debian 13 / Ubuntu)
 * **For hardware capture, write-back, and `.SCP`/`.NSI`/`.VGI` operations:**
@@ -84,39 +87,35 @@ The host software is organized into small, modular Python files with zero circul
   ```bash
   python3 floptini_flux_tool.py -p /dev/ttyACM0 -c 40 --heads 2 --img dos360k.img --scp dos360k.scp
   ```
-* **3. Write an `.IMG` or `.IMD` file back to a physical floppy with read-back CRC-16 verification:**
+* **3. Write an `.IMG`, `.IMD`, or `.SCP` file back to a physical floppy with read-back verification:**
   ```bash
   python3 floptini_flux_tool.py -p /dev/ttyACM0 --write-img disk.img --verify
   python3 floptini_flux_tool.py -p /dev/ttyACM0 --write-imd archive.imd --verify
+  python3 floptini_flux_tool.py -p /dev/ttyACM0 --write-scp disk.scp --verify
   ```
 * **4. Archive S-100 hard-sectored disks (North Star 10-sector or Vector Graphic 16-sector):**
   ```bash
   python3 floptini_flux_tool.py -p /dev/ttyACM0 -c 35 --heads 1 --retries 5 --nsi northstar.nsi
   python3 floptini_flux_tool.py -p /dev/ttyACM0 -c 77 --heads 1 --retries 5 --vgi vectorgraphic.vgi
   ```
-* **5. Inspect flux pulse timing on the current track (plots a live histogram of `2/3/4 µs` or `4/6/8 µs` peaks):**
+* **5. Write a North Star (`.NSI`) or Vector Graphic (`.VGI`) hard-sector image back to physical media:**
+  ```bash
+  python3 floptini_flux_tool.py -p /dev/ttyACM0 --write-nsi northstar.nsi --verify
+  python3 floptini_flux_tool.py -p /dev/ttyACM0 --write-vgi vectorgraphic.vgi --verify
+  ```
+* **6. Inspect flux pulse timing on the current track (plots a live histogram of `2/3/4 µs` or `4/6/8 µs` peaks):**
   ```bash
   python3 floptini_flux_tool.py -p /dev/ttyACM0 --single-track
   ```
-* **6. Convert an existing `.IMD` archive to a mountable `.IMG` file offline:**
+* **7. Convert an existing `.IMD` archive to a mountable `.IMG` file offline:**
   ```bash
   python3 floptini_flux_tool.py --imd-to-img archive.imd --img archive.img
   ```
-* **7. Mount a captured `.IMG` file on Linux to access files:**
+* **8. Mount a captured `.IMG` file on Linux to access files:**
   ```bash
   sudo mount -o loop,ro,uid=(id -u),gid=(id -g) disk.img /mnt
   ls -la /mnt
   sudo umount /mnt
   # Or inspect FAT12 disks without root using mtools:
   mdir -i disk.img ::
-  ```
-
-* **Write a SuperCard Pro (`.SCP`) raw flux archive back to physical media:**
-  ```bash
-  python3 floptini_flux_tool.py -p /dev/ttyACM0 --write-scp disk.scp --verify
-  ```
-* **Write a North Star (`.NSI`) or Vector Graphic (`.VGI`) hard-sector image back to a hard-sectored floppy:**
-  ```bash
-  python3 floptini_flux_tool.py -p /dev/ttyACM0 --write-nsi northstar.nsi --verify
-  python3 floptini_flux_tool.py -p /dev/ttyACM0 --write-vgi vectorgraphic.vgi --verify
   ```
