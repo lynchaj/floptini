@@ -1,0 +1,67 @@
+
+(rules PCB floptini.dsn
+  (snapAngle 
+    fortyfive_degree
+  )
+  (rule
+    (width 250.0)
+    (clearance 200.0)
+    (clearance 125.0 (type smd_to_turn_gap))
+    (clearance 50.0 (type smd))
+    (clearance 200.0 (type Power))
+    (clearance 250.0 (type "board_edge"))
+  )
+  (padstack "Via[0-1]_600:400_um"
+    (shape
+      (circle F.Cu 600.0 0.0 0.0)
+    )
+    (shape
+      (circle B.Cu 600.0 0.0 0.0)
+    )
+    (attach off)
+  )
+  (via 
+    "Via[0-1]_600:400_um" "Via[0-1]_600:400_um" default
+  )
+  (via 
+    "Via[0-1]_600:400_um-Power" "Via[0-1]_600:400_um" Power
+  )
+  (viaRule
+    default "Via[0-1]_600:400_um"
+  )
+  (viaRule
+    default "Via[0-1]_600:400_um"
+  )
+  (viaRule
+    Power "Via[0-1]_600:400_um-Power"
+  )
+  (class default
+    /GP0 /GP1 /GP2 /GP3 /GP4 /GP5 /GP6 /GP7
+    /GP8 /GP9 /GP10 /GP11 /GP12 /GP13 /GP14 /GP15
+    "/~{HDL-DS}" "/~{INU-HDL}" "/~{DS3-RDY}" /~{INDEX} /~{DS0} /~{DS1} /~{DS2} /~{MTRON}
+    /~{DIR} /~{STEP} /~{WDATA} /~{WGATE} /~{TRK00} /~{WPT} /~{RDATA} /~{SIDE1}
+    "/~{RDY-DC}" "Net-(D2-A)" "Net-(D4-K)" "Net-(D4-A)" "unconnected-(U5-NC-Pad1)" "Net-(R2-Pad1)" "Net-(R1-Pad1)" /GP18
+    /GP19 /GP17 "unconnected-(RN4-R7-Pad8)" "unconnected-(RN4-R8-Pad9)" /RUN /GP16 /GP20 "unconnected-(RN5-R6-Pad7)"
+    "unconnected-(RN5-R7-Pad8)" "unconnected-(RN5-R8-Pad9)" "unconnected-(U4-NC-Pad1)" "/3V3_EN" "/ADC_REF" /GP28 /GP27 /GP26
+    /GP22 /GP21 "unconnected-(RN3-R7-Pad8)" "unconnected-(U3-Pad12)"
+    (clearance_class default)
+    (via_rule default)
+    (rule
+      (width 250.0)
+    )
+    (circuit 
+      (use_layer F.Cu B.Cu)
+    )
+  )
+  (class Power
+    VCC GND VDD
+    (clearance_class Power)
+    (via_rule Power)
+    (rule
+      (width 1000.0)
+    )
+    (circuit 
+      (use_layer F.Cu B.Cu)
+    )
+  )
+)

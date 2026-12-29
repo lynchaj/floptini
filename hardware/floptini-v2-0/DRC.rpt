@@ -1,0 +1,62 @@
+** Drc report for floptini.kicad_pcb **
+** Created on 2026-12-22T18:48:59 **
+** Report includes: Errors, Warnings **
+
+** Found 11 DRC violations **
+[starved_thermal]: Thermal relief connection to zone incomplete (layer B.Cu; 1 spokes connected to isolated island)
+    Local override; error
+    @(45.0000 mm, 46.0000 mm): Zone 'B' [GND] on B.Cu, priority 1
+    @(114.3000 mm, 100.9720 mm): PTH pad 18 [GND] of J1
+[starved_thermal]: Thermal relief connection to zone incomplete (layer B.Cu; 1 spokes connected to isolated island)
+    Local override; error
+    @(45.0000 mm, 46.0000 mm): Zone 'B' [GND] on B.Cu, priority 1
+    @(131.0400 mm, 49.5000 mm): PTH pad 1 [GND] of J4
+[starved_thermal]: Thermal relief connection to zone incomplete (layer B.Cu; 1 spokes connected to isolated island)
+    Local override; error
+    @(45.0000 mm, 46.0000 mm): Zone 'B' [GND] on B.Cu, priority 1
+    @(128.5000 mm, 49.5000 mm): PTH pad 3 [GND] of J4
+[starved_thermal]: Thermal relief connection to zone incomplete (layer B.Cu; zone min spoke count 2; actual 1)
+    Local override; error
+    @(45.0000 mm, 46.0000 mm): Zone 'B' [GND] on B.Cu, priority 1
+    @(125.9600 mm, 49.5000 mm): PTH pad 5 [GND] of J4
+[starved_thermal]: Thermal relief connection to zone incomplete (layer B.Cu; zone min spoke count 2; actual 1)
+    Local override; error
+    @(45.0000 mm, 46.0000 mm): Zone 'B' [GND] on B.Cu, priority 1
+    @(123.4200 mm, 49.5000 mm): PTH pad 7 [GND] of J4
+[starved_thermal]: Thermal relief connection to zone incomplete (layer B.Cu; zone min spoke count 2; actual 1)
+    Local override; error
+    @(45.0000 mm, 46.0000 mm): Zone 'B' [GND] on B.Cu, priority 1
+    @(120.8800 mm, 49.5000 mm): PTH pad 9 [GND] of J4
+[starved_thermal]: Thermal relief connection to zone incomplete (layer B.Cu; zone min spoke count 2; actual 1)
+    Local override; error
+    @(45.0000 mm, 46.0000 mm): Zone 'B' [GND] on B.Cu, priority 1
+    @(113.2600 mm, 49.5000 mm): PTH pad 15 [GND] of J4
+[starved_thermal]: Thermal relief connection to zone incomplete (layer F.Cu; 3 spokes connected to isolated island)
+    Local override; error
+    @(45.0000 mm, 46.0000 mm): Zone 'A' [GND] on F.Cu, priority 0
+    @(92.7150 mm, 64.1600 mm): PTH pad 13 [GND] of U3
+[starved_thermal]: Thermal relief connection to zone incomplete (layer B.Cu; 2 spokes connected to isolated island)
+    Local override; error
+    @(45.0000 mm, 46.0000 mm): Zone 'B' [GND] on B.Cu, priority 1
+    @(100.5600 mm, 49.5000 mm): PTH pad 25 [GND] of J4
+[starved_thermal]: Thermal relief connection to zone incomplete (layer B.Cu; 2 spokes connected to isolated island)
+    Local override; error
+    @(45.0000 mm, 46.0000 mm): Zone 'B' [GND] on B.Cu, priority 1
+    @(76.2000 mm, 71.7800 mm): PTH pad 7 [GND] of U1
+[starved_thermal]: Thermal relief connection to zone incomplete (layer B.Cu; 2 spokes connected to isolated island)
+    Local override; error
+    @(45.0000 mm, 46.0000 mm): Zone 'B' [GND] on B.Cu, priority 1
+    @(134.6200 mm, 71.6200 mm): PTH pad 7 [GND] of U2
+
+** Found 0 unconnected pads **
+
+** Found 0 Footprint errors **
+
+** Ignored checks **
+    - Footprint has no courtyard defined
+    - Track endpoint not centered on via
+    - Tuning profile track geometries
+    - Footprint doesn't match symbol's footprint filters
+    - Footprint component type doesn't match footprint pads
+
+** End of Report **
